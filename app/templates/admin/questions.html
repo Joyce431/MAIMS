@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Lipotso' if session.get('language') == 'st' else 'Questions' }}{% endblock %}
+{% block page_title %}{{ 'Lipotso' if session.get('language') == 'st' else 'Questions' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>💬 {{ 'Lipotso tsa Sechaba' if st else 'Community Questions' }}</h1>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('admin.questions') }}" class="{% if filter == 'all' %}active{% endif %}">
+    {{ 'Kaofela' if st else 'All' }}
+  </a>
+  <a href="{{ url_for('admin.questions', filter='open') }}" class="{% if filter == 'open' %}active{% endif %}">
+    {{ 'Tse sa arabeloang' if st else 'Open' }}
+  </a>
+</div>
+
+{% for q in questions %}
+<div class="qa-card">
+  <p><strong>{{ 'P:' if st else 'Q:' }}</strong> {{ q.question }}</p>
+  <p class="meta">{{ q.created_at.strftime('%Y-%m-%d') }}</p>
+
+  {% if q.answer %}
+    <p><strong>{{ 'K:' if st else 'A:' }}</strong> {{ q.answer }}</p>
+    <p class="meta">{{ 'E arabetswe' if st else 'Answered' }} {{ q.answered_at.strftime('%Y-%m-%d') }}</p>
+  {% else %}
+    <form method="post" action="{{ url_for('questions.answer', qid=q.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <textarea name="answer" rows="2" required minlength="5"
+                style="width: 100%; padding: .4rem;"
+                placeholder="{{ 'Ngola karabo...' if st else 'Type your answer...' }}"></textarea>
+      <button class="btn btn-primary" style="margin-top: .25rem">
+        {{ 'Araba' if st else 'Answer' }}
+      </button>
+    </form>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">{{ 'Ha ho lipotso.' if st else 'No questions.' }}</p>
+</div>
+{% endfor %}
+{% endblock %}

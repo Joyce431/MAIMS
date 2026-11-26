@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sebali' if session.get('language') == 'st' else 'Calculator' }}{% endblock %}
+{% block page_title %}{{ 'Sebali' if session.get('language') == 'st' else 'Calculator' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>🧮 {{ 'Sebali sa Peo le Manyolo' if st else 'Seed & Fertiliser Calculator' }}</h1>
+  <p class="muted">{{ 'Lekanya litshebediso tsa hao tsa temo ho latela boholo ba tshimo.' if st else 'Estimate your agricultural inputs based on field size.' }}</p>
+</div>
+
+<div class="form-card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ 'Bolelele ba tshimo (m)' if st else 'Field length (m)' }} <input type="number" step="0.1" name="length" required min="0.1"></label>
+    <label>{{ 'Bophara ba tshimo (m)' if st else 'Field width (m)' }} <input type="number" step="0.1" name="width" required min="0.1"></label>
+    <label>{{ 'Sejalo' if st else 'Crop' }}
+      <select name="crop">
+        {% for key, r in rates.items() %}
+        <option value="{{ key }}">{{ r.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary">{{ 'Bala' if st else 'Calculate' }}</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="result-card" style="margin-top: 1.5rem;">
+  <h3>{{ 'liphetho bakeng sa' if st else 'Results for' }} {{ result.crop }}</h3>
+  <p>{{ 'Sebaka' if st else 'Area' }}: <strong>{{ result.area_ha }} ha</strong> ({{ (result.area_ha * 10000)|round(0) }} m²)</p>
+  <p>{{ 'Peo e hlokahalang' if st else 'Seed needed' }}: <strong>{{ result.seed_kg }} kg</strong></p>
+  <p>{{ 'Manyolo a hlokahalang' if st else 'Fertiliser needed' }}: <strong>{{ result.fert_kg }} kg</strong></p>
+
+  <div style="margin-top: 1.5rem; padding: 1rem; background: var(--green-50); border-radius: 8px; border-left: 4px solid var(--green-600);">
+    <h4 style="margin-bottom: 0.5rem; color: var(--green-900);">💧 {{ 'Keletso ya Drip' if st else 'Drip Irrigation Tip' }}</h4>
+    <p class="muted" style="margin: 0; font-size: 0.9rem;">
+      {% if st %}
+        Tshimo ea hao ke <strong>{{ (result.area_ha * 10000)|round(0) }} m²</strong>. Ho fihlela mongobo o nepahetseng ka sistimi ya drip, tsamaisa metsi bakeng sa <strong>hora e le 1 ho isa ho tse 2</strong>. Sena se thibela metsi ho tlala le ho boloka metsi.
+      {% else %}
+        Your field is <strong>{{ (result.area_ha * 10000)|round(0) }} m²</strong>. To reach optimal moisture with a standard drip system, run the water for approximately <strong>1 to 2 hours</strong> when the sensors trigger. This prevents waterlogging and saves water.
+      {% endif %}
+    </p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

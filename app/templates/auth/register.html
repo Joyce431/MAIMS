@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content_public %}
+<div class="form-card" style="margin: 2rem auto;">
+  <h2>Create account</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Email (for weather alerts)
+  <input type="email" name="email" placeholder="you@example.com" required>
+</label>
+    
+    <label>Username 
+      <input name="username" required autocomplete="username">
+    </label>
+    
+    <label>Full name 
+      <input name="full_name" required autocomplete="name">
+    </label>
+    
+    <label>Phone (optional) 
+      <input name="phone" placeholder="+266...">
+    </label>
+    
+    <label>Village 
+      <input name="village">
+    </label>
+    
+    <label>Language
+  <select name="language">
+    <option value="st">Sesotho</option>
+    <option value="en">English</option>
+  </select>
+  </label>
+    
+    <label>Password (min 8 chars) 
+      <input type="password" name="password" required minlength="8">
+    </label>
+    
+    <button class="btn btn-primary" type="submit" style="width: 100%;">Register</button>
+  </form>
+  
+  <p style="margin-top: 1.5rem; text-align: center;">
+    <a href="{{ url_for('auth.login') }}">Already have an account? Log in</a>
+  </p>
+</div>
+{% endblock %}

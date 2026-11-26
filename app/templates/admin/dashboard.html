@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tsamaiso' if session.get('language') == 'st' else 'Admin' }}{% endblock %}
+{% block page_title %}{{ 'Tsamaiso' if session.get('language') == 'st' else 'Admin' }}{% endblock %}
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>⚙️ {{ 'Setsi sa Tsamaiso' if st else 'Admin Dashboard' }}</h1>
+  <p class="muted">{{ 'Laola basebelisi, theko, mafu, le lipotso.' if st else 'Manage users, prices, disease reports, and Q&A.' }}</p>
+</div>
+  <div class="card">
+    <h3>📱 SMS Channel</h3>
+    <p class="muted">Test sending SMS through Africa's Talking</p>
+    <a href="{{ url_for('admin.sms_test') }}" class="btn">Test SMS</a>
+  </div>
+
+<div class="dashboard-grid">
+
+  <div class="card">
+    <h3>👥 {{ 'Basebelisi' if st else 'Users' }}</h3>
+    <p><strong>{{ stats.users }}</strong> {{ 'basebelisi kaofela' if st else 'total users' }}</p>
+    <ul class="dash-list">
+      <li>{{ 'Lilemi' if st else 'Farmers' }}: <strong>{{ stats.farmers }}</strong></li>
+      <li>{{ 'Litsebi' if st else 'Experts' }}: <strong>{{ stats.experts }}</strong></li>
+    </ul>
+    <a href="{{ url_for('admin.users') }}" class="btn">{{ 'Laola basebelisi' if st else 'Manage users' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>🔬 {{ 'Litlaleho tsa Mafu' if st else 'Disease Reports' }}</h3>
+    <p><strong>{{ stats.disease_reports }}</strong> {{ 'Litlaleho kaofela' if st else 'total reports' }}</p>
+    <p class="badge {{ 'offline' if stats.needs_expert > 0 else 'online' }}">
+      {{ stats.needs_expert }} {{ 'e hlokang tlhahlobo' if st else 'awaiting review' }}
+    </p>
+    <br>
+    <a href="{{ url_for('admin.disease_reports', filter='pending') }}" class="btn">
+      {{ 'Bona tse hlokang tlhahlobo' if st else 'Review queue' }}
+    </a>
+  </div>
+
+  <div class="card">
+    <h3>💰 {{ 'Theko ea Morao' if st else 'Market Prices' }}</h3>
+    <p><strong>{{ stats.market_prices }}</strong> {{ 'oitheko tse rekotiloeng' if st else 'price records' }}</p>
+    <a href="{{ url_for('admin.prices') }}" class="btn">{{ 'Laola theko' if st else 'Manage prices' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>💬 {{ 'Lipotso' if st else 'Questions' }}</h3>
+    <p><strong>{{ stats.open_questions }}</strong> {{ 'e sa arabeloang' if st else 'open questions' }}</p>
+    <a href="{{ url_for('admin.questions', filter='open') }}" class="btn">{{ 'Araba dipotso' if st else 'Answer questions' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>⛅ {{ 'Litemoso tsa boemo ba leholimo' if st else 'Weather Alerts' }}</h3>
+    <p><strong>{{ stats.active_alerts }}</strong> {{ 'e sebetsang' if st else 'active alerts' }}</p>
+    <a href="{{ url_for('admin.alerts') }}" class="btn">{{ 'Laola ditemoso' if st else 'Manage alerts' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>💧 {{ 'Ho Nosetsa' if st else 'Irrigation' }}</h3>
+    <p><strong>{{ stats.devices }}</strong> {{ 'disistimi tse ngolisitsweng' if st else 'registered devices' }}</p>
+    <a href="{{ url_for('irrigation.index') }}" class="btn">{{ 'Bona disistimi' if st else 'View devices' }}</a>
+  </div>
+
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+  <h3>🆕 {{ 'Basebelisi ba morao tjena' if st else 'Recent users' }}</h3>
+  {% if recent_users %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{{ 'Lebitso' if st else 'Username' }}</th>
+          <th>{{ 'Mofuta' if st else 'Role' }}</th>
+          <th>{{ 'Letsatsi' if st else 'Registered' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in recent_users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td><span class="badge {{ 'offline' if u.role == 'admin' else 'online' }}">{{ u.role }}</span></td>
+          <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">{{ 'Ha ho basebelisi.' if st else 'No users yet.' }}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Mafu a Dijalo' if session.get('language') == 'st' else 'Crop Disease' }}{% endblock %}
+{% block page_title %}{{ 'Mafu a Dijalo' if session.get('language') == 'st' else 'Crop Disease' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>🔬 {{ 'Tlhahlobo ya Mafu a Dijalo' if st else 'Crop Disease Detection' }}</h1>
+</div>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in msgs %}
+    <div class="flash {{ cat }}" style="margin-bottom: 1rem;">{{ msg }}</div>
+  {% endfor %}
+{% endwith %}
+
+<div class="warn">
+  ⚠️ {% if st %}
+    Sesebediswa sena se fana ka <em>pontsho e ka bang teng</em>, e seng tlhahlobo e netefaditsweng.
+    Kamehla netefatsa le ofisiri ya katoloso ya temo pele o sebedisa kalafo.
+  {% else %}
+    This tool gives a <em>possible indicator</em>, not a confirmed diagnosis.
+    Always verify with an agricultural extension officer before applying treatment.
+  {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>
+    {{ 'Mofuta wa sejalo' if st else 'Crop type' }}
+    <input name="crop_type" required
+           placeholder="{{ 'mohlala: Poone, Tamati, Litapole' if st else 'e.g. Maize, Tomato, Potato' }}">
+  </label>
+
+  <label>
+    {{ 'Senepe sa semela se amehileng' if st else 'Photo of the affected plant' }}
+    <input type="file" name="crop_image"
+           accept="image/png,image/jpeg,image/webp"
+           required capture="environment">
+    <small class="muted">
+      {{ 'Nka senepe se hlakileng sa lehlaku le amehileng ka lesedi le lokileng.' if st else 'Take a clear photo of the affected leaf in good lighting.' }}
+    </small>
+  </label>
+
+  <button class="btn btn-primary" type="submit">
+    {{ 'Hlahloba' if st else 'Analyse' }}
+  </button>
+</form>
+
+<div class="card" style="margin-top: 2rem; background: var(--green-50);">
+  <h4 style="color: var(--green-900); margin-bottom: 0.75rem;">
+    💡 {{ 'Keletso' if st else 'Tips for a good photo' }}
+  </h4>
+  <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.9rem;">
+    {% if st %}
+      <li>Sheba lehlaku le le leng ka nako e le nngoe.</li>
+      <li>Sebelisa lesedi la tlhaho (letsatsi), e seng flash.</li>
+      <li>Tshoara khamera e tsitse.</li>
+      <li>Kenya matshoao kaofela (mabala, mafofu, ho phunya).</li>
+    {% else %}
+      <li>Focus on one leaf at a time.</li>
+      <li>Use natural daylight, not flash.</li>
+      <li>Hold the camera steady.</li>
+      <li>Include all symptoms (spots, colour changes, holes).</li>
+    {% endif %}
+  </ul>
+</div>
+{% endblock %}

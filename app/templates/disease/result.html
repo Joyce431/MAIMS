@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tlaleho ea Mafu' if session.get('language') == 'st' else 'Disease Report' }}{% endblock %}
+{% block page_title %}{{ 'Tlaleho ea Mafu' if session.get('language') == 'st' else 'Disease Report' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>{{ 'Tlaleho ea Mafu' if st else 'Disease Report' }} #{{ report.id }}</h1>
+</div>
+
+<div class="result-card {{ report.category or 'unknown' }}">
+  <h3>
+    {{ 'Mofuta o ka bang teng' if st else 'Possible category' }}:
+    {{ (report.category or 'unknown')|title }}
+  </h3>
+  <p>
+    <strong>{{ 'Tlhahiso e ka sehloohong' if st else 'Top prediction' }}:</strong>
+    {{ report.top_label }}
+  </p>
+  <p>
+    <strong>{{ 'Boitshepo' if st else 'Confidence' }}:</strong>
+    {{ '%.0f'|format((report.confidence or 0) * 100) }}%
+  </p>
+
+  {% if report.needs_expert %}
+    <div class="warn">
+      ⚠️ {% if st %}
+        Boitshepo bo tlase — taba ena e rometsoe ho setsebi bakeng sa tlhahlobo.
+      {% else %}
+        Confidence is low — this case has been flagged for expert review.
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if report.all_scores %}
+  <details style="margin-top: 1rem;">
+    <summary>{{ 'Bona likakanyo tse hlano tse ka sehloohong' if st else 'See top 5 predictions' }}</summary>
+    <ol>
+      {% for s in report.all_scores %}
+      <li>{{ s.label }} — {{ '%.1f'|format(s.score * 100) }}% ({{ s.category }})</li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+</div>
+
+{% if report.expert_notes %}
+<div class="result-card">
+  <h4>{{ 'Tlhahlobo ea Setsebi' if st else 'Expert review' }}</h4>
+  <p>{{ report.expert_notes }}</p>
+  <p class="meta">
+    {{ 'Ke' if st else 'By' }} #{{ report.reviewed_by }} 
+    {{ 'ka' if st else 'on' }} {{ report.reviewed_at }}
+  </p>
+</div>
+{% endif %}
+
+{% if current_user.role in ('expert', 'admin') and not report.reviewed_at %}
+<form method="post" action="{{ url_for('disease.review', report_id=report.id) }}" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>
+    {{ 'Lintlha tsa setsebi / tlhahlobo e netefaditsoeng' if st else 'Expert notes / confirmed diagnosis' }}
+    <textarea name="notes" rows="4" required></textarea>
+  </label>
+  <button class="btn primary">{{ 'Romela tlhahlobo' if st else 'Submit review' }}</button>
+</form>
+{% endif %}
+
+<div class="warn">
+  ⚠️ {% if st %}
+    Ena ha se tlhahlobo e netefaditsoeng. Ikopanye le molebeli oa katoloso oa temo.
+  {% else %}
+    Not a confirmed diagnosis. Consult an extension officer.
+  {% endif %}
+</div>
+
+<a href="{{ url_for('disease.index') }}" class="btn">
+  {{ 'Hlahloba se seng' if st else 'Analyse another' }}
+</a>
+{% endblock %}

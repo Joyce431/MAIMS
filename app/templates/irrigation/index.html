@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ho Nosetsa' if session.get('language') == 'st' else 'Irrigation' }}{% endblock %}
+{% block page_title %}{{ 'Ho Nosetsa' if session.get('language') == 'st' else 'Irrigation' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>{{ '💧 Ho Nosetsa ka Dripi ka ho Itaola' if st else '💧 Automatic Drip Irrigation' }}</h1>
+  <p class="muted">{{ 'Laola liphaephe tsa ho tsellang tsa fatshe dripi. Bulela metsi ka letsoho kapa beha nako.' if st else 'Manage your drip lines. Turn the water on manually or set a timer.' }}</p>
+</div>
+
+{% if devices %}
+  {% for d in devices %}
+  <div class="device-card" id="device-{{ d.id }}">
+    <h3>
+      {{ d.device_name }}
+      {% if d.is_offline %}
+        <span class="badge offline">{{ 'SA SEBETSA' if st else 'OFFLINE' }}</span>
+      {% else %}
+        <span class="badge online">{{ 'EA SEBETSA' if st else 'ONLINE' }}</span>
+      {% endif %}
+    </h3>
+    <p class="meta">UID: <code>{{ d.device_uid }}</code></p>
+    <p>
+      {{ 'Boemo' if st else 'Status' }}: <strong class="valve-state">{{ ('EA DUTLA 💦' if st else 'DRIPPING 💦') if d.valve_open else ('E KWETSWE' if st else 'CLOSED') }}</strong>
+      • {{ 'Override' if st else 'Override' }}: <strong class="override-state">{{ 'E BULEHILENG' if d.manual_override else 'E TSWALETSWENG' }}</strong>
+    </p>
+
+    <div style="margin: 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+      <label style="font-weight: 600; font-size: 0.9rem;">{{ 'Nako ya ho sebetsa' if st else 'Run Time' }}:</label>
+      <select id="timer-{{ d.id }}" class="timer-select" style="padding: 0.4rem; border-radius: 4px; border: 1px solid var(--line);">
+        <option value="15">{{ '15 metsotso' if st else '15 minutes' }}</option>
+        <option value="30">{{ '30 metsotso' if st else '30 minutes' }}</option>
+        <option value="60" selected>{{ 'Hora e le 1' if st else '1 hour' }}</option>
+        <option value="120">{{ 'lihora tse 2' if st else '2 hours' }}</option>
+      </select>
+    </div>
+
+    <div class="device-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button class="btn" onclick="toggleOverride({{ d.id }})">
+        🔧 {{ 'Fetola override' if st else 'Toggle manual override' }}
+      </button>
+      <button class="btn btn-primary" data-valve-action onclick="startDrip({{ d.id }})"
+              {% if not d.manual_override or d.is_offline %}disabled{% endif %}>
+        💦 {{ 'Qala ho dutla' if st else 'Start Drip' }}
+      </button>
+      <button class="btn btn-danger" data-valve-action onclick="stopDrip({{ d.id }})"
+              {% if not d.manual_override or d.is_offline %}disabled{% endif %}>
+        ⛔ {{ 'Emisa ho dutla' if st else 'Stop Drip' }}
+      </button>
+    </div>
+
+    <form method="post" action="{{ url_for('irrigation.delete', device_id=d.id) }}"
+          onsubmit="return confirm('{{ 'Tlosa sistimi ena?' if st else 'Delete this drip system?' }}');" style="margin-top: 1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger">{{ 'Tlosa sistimi' if st else 'Remove device' }}</button>
+    </form>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <p class="muted">{{ 'Ha ho sistimi ea ho nosetsa e hlophisitsoeng. Kenya e nngwe ka tlase.' if st else 'No drip systems configured yet. Add one below to connect your water valve.' }}</p>
+  </div>
+{% endif %}
+
+<div class="form-card">
+  <h3>{{ 'Kenya Sistimi ea ho Nosetsa' if st else 'Add a Drip System' }}</h3>
+  <form method="post" action="{{ url_for('irrigation.add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ 'Lebitso la sistimi' if st else 'System Name' }}
+      <input name="device_name" required placeholder="{{ 'mohlala: Drip ea Tshimo ea Leboea' if st else 'e.g. North Field Drip Line' }}">
+    </label>
+    <label>{{ 'Lebitso la tshimo' if st else 'Field name' }}
+      <input name="field_name" placeholder="{{ 'Tshimo ea Leboea' if st else 'North plot' }}">
+    </label>
+    <button class="btn btn-primary">{{ 'Kenya sesebeliso ' if st else 'Add device' }}</button>
+  </form>
+</div>
+
+{% if logs %}
+<h3 style="margin-top: 2rem;">{{ 'Mesebetsi ea morao tjena' if st else 'Recent activity' }}</h3>
+<div class="card" style="padding: 0;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'Nako' if st else 'Time' }}</th>
+        <th>{{ 'Ketso' if st else 'Action' }}</th>
+        <th>{{ 'Tsela' if st else 'Trigger' }}</th>
+        <th>{{ 'Tlhaloso' if st else 'Note' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>
+          {% if l.action == 'drip_started' %}
+            💦 {{ 'E qadile' if st else 'Started' }}
+          {% elif l.action == 'drip_stopped' %}
+            ⛔ {{ 'E emisitse' if st else 'Stopped' }}
+          {% else %}
+            {{ l.action }}
+          {% endif %}
+        </td>
+        <td>{{ l.trigger }}</td>
+        <td>{{ l.note or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function toggleOverride(id) {
+  const r = await fetch(`/irrigation/${id}/override`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': '{{ csrf_token() }}'}
+  });
+  if (r.ok) location.reload();
+  else alert('{{ 'Ho hlolehile ho fetola override.' if st else 'Failed to toggle override.' }}');
+}
+
+async function startDrip(id) {
+  const duration = document.getElementById(`timer-${id}`).value;
+  const r = await fetch(`/irrigation/${id}/valve`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}'},
+    body: JSON.stringify({open: true, duration: duration})
+  });
+  const data = await r.json();
+  if (r.ok) location.reload();
+  else alert(data.error || '{{ 'Ho hlolehile.' if st else 'Failed.' }}');
+}
+
+async function stopDrip(id) {
+  const r = await fetch(`/irrigation/${id}/valve`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}'},
+    body: JSON.stringify({open: false})
+  });
+  const data = await r.json();
+  if (r.ok) location.reload();
+  else alert(data.error || '{{ 'Ho hlolehile.' if st else 'Failed.' }}');
+}
+</script>
+{% endblock %}

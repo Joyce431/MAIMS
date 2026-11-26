@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Lipotso le Likarabo' if session.get('language') == 'st' else 'Q&A' }}{% endblock %}
+{% block page_title %}{{ 'Lipotso le Likarabo' if session.get('language') == 'st' else 'Q&A' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>🗣️ {{ 'Lipotso le Likarabo tsa Sechaba' if st else 'Community Q&A' }}</h1>
+  <p class="muted">
+    {% if st %}
+      Botsa dlipotso mme o fumane dikarabo ho tsoa ho litsebi tsa temo kapa balemi ba nang le boiphihlelo.
+    {% else %}
+      Ask questions and get answers from agricultural experts or experienced farmers.
+    {% endif %}
+  </p>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('questions.index', filter='all') }}"
+     class="{% if filter == 'all' %}active{% endif %}">
+    {{ 'Tsohle' if st else 'All' }}
+  </a>
+  <a href="{{ url_for('questions.index', filter='unanswered') }}"
+     class="{% if filter == 'unanswered' %}active{% endif %}">
+    {{ 'Tse sa arabelwang' if st else 'Unanswered' }}
+  </a>
+  <a href="{{ url_for('questions.index', filter='mine') }}"
+     class="{% if filter == 'mine' %}active{% endif %}">
+    {{ 'Tsa ka' if st else 'Mine' }}
+  </a>
+</div>
+
+<form method="post" action="{{ url_for('questions.ask') }}" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>
+    {{ 'Botsa potso (Sesotho kapa Senyesemane)' if st else 'Ask a question (Sesotho or English)' }}
+    <textarea name="question" rows="3" required minlength="10"
+              placeholder="{{ 'mohlala: Nka lema poone neng Lesotho?' if st else 'e.g. When should I plant maize in Lesotho?' }}"></textarea>
+  </label>
+  <button class="btn primary">
+    {{ 'Romela potso' if st else 'Post question' }}
+  </button>
+</form>
+
+<h3 style="margin-top: 2rem;">{{ 'Lipotso' if st else 'Questions' }}</h3>
+
+{% for q in questions %}
+<div class="qa-card">
+  <p>
+    <strong>{{ 'P:' if st else 'Q:' }}</strong> 
+    {{ q.question }}
+  </p>
+  {% if q.answer %}
+    <p>
+      <strong>{{ 'K:' if st else 'A:' }}</strong> 
+      {{ q.answer }}
+    </p>
+    <p class="meta">
+      {{ 'E arabetswe' if st else 'Answered' }} 
+      {{ q.answered_at.strftime('%Y-%m-%d') }}
+      {% if q.answered_by %}
+        {{ 'ke mosebedisi' if st else 'by user' }} #{{ q.answered_by }}
+      {% endif %}
+    </p>
+  {% else %}
+    <p class="meta">{{ 'E emetse karabo.' if st else 'Awaiting answer.' }}</p>
+    {% if current_user.role in ('expert', 'admin') %}
+    <form method="post" action="{{ url_for('questions.answer', qid=q.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <textarea name="answer" rows="2" required minlength="5"
+                placeholder="{{ 'Ngola karabo ea hao...' if st else 'Type your answer...' }}"></textarea>
+      <button class="btn primary">
+        {{ 'Araba' if st else 'Answer' }}
+      </button>
+    </form>
+    {% endif %}
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">
+    {{ 'Ha ho lipotso tse fumanehang.' if st else 'No questions available.' }}
+  </p>
+</div>
+{% endfor %}
+{% endblock %}

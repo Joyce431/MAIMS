@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Theko ea lijalo' if session.get('language') == 'st' else 'Market Prices' }}{% endblock %}
+{% block page_title %}{{ 'Theko ea lijalo' if session.get('language') == 'st' else 'Market Prices' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>💰 {{ 'Theko ea lijalo' if st else 'Market Prices' }}</h1>
+  <p class="muted">
+    {% if st %}
+      litheko tsa morao tjena tsa lijalo Lesotho. Kamehla netefatsa le bareki ba lehae pele o rekisa.
+    {% else %}
+      Latest known prices for crops in Lesotho. Always confirm with local buyers before selling.
+    {% endif %}
+  </p>
+</div>
+
+{% if prices %}
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'Sejalo' if st else 'Crop' }}</th>
+        <th>{{ 'Sesotho' if st else 'Sesotho' }}</th>
+        <th>{{ 'Theko' if st else 'Price' }}</th>
+        <th>{{ 'Yuniti' if st else 'Unit' }}</th>
+        <th>{{ 'Sebaka' if st else 'Location' }}</th>
+        <th>{{ 'Letsatsi' if st else 'Date' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in prices %}
+      <tr>
+        <td>
+          <a href="{{ url_for('market.history', crop=p.crop_name) }}">{{ p.crop_name }}</a>
+        </td>
+        <td>{{ p.crop_name_st or '' }}</td>
+        <td><strong>M{{ '%.2f'|format(p.price_per_unit) }}</strong></td>
+        <td>{{ p.unit }}</td>
+        <td>{{ p.location }}</td>
+        <td>{{ p.recorded_date }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">
+    {{ 'Ha ho litheko tse tlalehiloeng. Kopa mookameli oa hao ho kenya Lintla.' if st else 'No prices recorded yet. Ask your administrator to load data.' }}
+  </p>
+</div>
+{% endif %}
+{% endblock %}

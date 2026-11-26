@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Basebedisi' if session.get('language') == 'st' else 'Users' }}{% endblock %}
+{% block page_title %}{{ 'Basebedisi' if session.get('language') == 'st' else 'Users' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>👥 {{ 'BasebeLisi' if st else 'Users' }}</h1>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('admin.users') }}" class="{% if not filter_role %}active{% endif %}">
+    {{ 'Kaofela' if st else 'All' }}
+  </a>
+  <a href="{{ url_for('admin.users', role='farmer') }}" class="{% if filter_role == 'farmer' %}active{% endif %}">
+    {{ 'Balemi' if st else 'Farmers' }}
+  </a>
+  <a href="{{ url_for('admin.users', role='expert') }}" class="{% if filter_role == 'expert' %}active{% endif %}">
+    {{ 'Litsebi' if st else 'Experts' }}
+  </a>
+  <a href="{{ url_for('admin.users', role='admin') }}" class="{% if filter_role == 'admin' %}active{% endif %}">
+    {{ 'Batsamaisi' if st else 'Admins' }}
+  </a>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'ID' if st else 'ID' }}</th>
+        <th>{{ 'Lebitso la mosebedisi' if st else 'Username' }}</th>
+        <th>{{ 'Lebitso le felletseng' if st else 'Full name' }}</th>
+        <th>{{ 'Email' if st else 'Email' }}</th>
+        <th>{{ 'Mofuta' if st else 'Role' }}</th>
+        <th>{{ 'Letsatsi' if st else 'Registered' }}</th>
+        <th>{{ 'Ketso' if st else 'Action' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{{ u.email or '—' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.change_role', user_id=u.id) }}"
+                style="display:flex;gap:.3rem;align-items:center">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="role" style="padding:.25rem;border-radius:4px;">
+              <option value="farmer" {% if u.role == 'farmer' %}selected{% endif %}>{{ 'Moemi' if st else 'Farmer' }}</option>
+              <option value="expert" {% if u.role == 'expert' %}selected{% endif %}>{{ 'Setsebi' if st else 'Expert' }}</option>
+              <option value="admin"  {% if u.role == 'admin'  %}selected{% endif %}>{{ 'Motsamaisi' if st else 'Admin' }}</option>
+            </select>
+            <button class="btn" style="padding:.25rem .5rem;font-size:.8rem">{{ 'Boloka' if st else 'Save' }}</button>
+          </form>
+        </td>
+        <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                onsubmit="return confirm('{{ 'Tlosa mosebedisi enwa?' if st else 'Delete this user?' }}');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger" style="padding:.25rem .5rem;font-size:.8rem">
+              {{ 'Tlosa' if st else 'Delete' }}
+            </button>
+          </form>
+          {% else %}
+          <span class="muted">{{ 'Oena' if st else 'You' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

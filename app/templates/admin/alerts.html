@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Litémoso' if session.get('language') == 'st' else 'Alerts' }}{% endblock %}
+{% block page_title %}{{ 'Laola litémoso' if session.get('language') == 'st' else 'Manage Alerts' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>⛅ {{ 'Litémoso tsa Boemo ba Leholimo' if st else 'Weather Alerts' }}</h1>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'Mofuta' if st else 'Type' }}</th>
+        <th>{{ 'Boemo' if st else 'Severity' }}</th>
+        <th>{{ 'Tlhaloso' if st else 'Description' }}</th>
+        <th>{{ 'Nako' if st else 'Starts' }}</th>
+        <th>{{ 'Sebetsa' if st else 'Active' }}</th>
+        <th>{{ 'Ketso' if st else 'Action' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td>{{ a.alert_type }}</td>
+        <td><span class="badge {{ 'offline' if a.severity == 'high' else 'online' }}">{{ a.severity }}</span></td>
+        <td>{{ a.description }}</td>
+        <td>{{ a.starts_at.strftime('%Y-%m-%d %H:%M') if a.starts_at else '—' }}</td>
+        <td>{{ 'E' if a.is_active else 'Nnye' }}</td>
+        <td>
+          {% if a.is_active %}
+          <form method="post" action="{{ url_for('admin.deactivate_alert', alert_id=a.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger" style="padding:.25rem .5rem;font-size:.8rem">
+              {{ 'Kwala' if st else 'Deactivate' }}
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

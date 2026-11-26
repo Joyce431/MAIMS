@@ -1,0 +1,7 @@
+{
+  "maize":    {"label": "Maize / Poone",       "seed_kg_ha": 20,   "fert_kg_ha": 200},
+  "wheat":    {"label": "Wheat / Korong",      "seed_kg_ha": 100,  "fert_kg_ha": 180},
+  "sorghum":  {"label": "Sorghum / Mabele",    "seed_kg_ha": 8,    "fert_kg_ha": 120},
+  "beans":    {"label": "Beans / Linaoa",      "seed_kg_ha": 60,   "fert_kg_ha": 80},
+  "potatoes": {"label": "Potatoes / Litapole", "seed_kg_ha": 2000, "fert_kg_ha": 300}
+}

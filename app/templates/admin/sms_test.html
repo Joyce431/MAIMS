@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}SMS Test{% endblock %}
+{% block page_title %}SMS Test{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📱 Test SMS delivery</h1>
+  <p class="muted">Send a test SMS through Africa's Talking sandbox.</p>
+</div>
+
+<form method="post" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>Phone number
+    <input name="phone" required placeholder="+254711082500">
+    <small class="muted">Use any number from the AT simulator, e.g. +254711082500</small>
+  </label>
+
+  <label>Message
+    <textarea name="message" rows="3" required maxlength="160"
+              placeholder="Heavy rain expected tomorrow. Clear your drainage."></textarea>
+  </label>
+
+  <button class="btn btn-primary">Send SMS</button>
+</form>
+
+{% if result %}
+<div class="card" style="margin-top: 1rem;">
+  <h3>Result</h3>
+  <pre style="background: #f4f7f4; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.85rem;">{{ result }}</pre>
+</div>
+{% endif %}
+{% endblock %}

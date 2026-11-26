@@ -1,0 +1,13 @@
+[Unit]
+Description=MAIMS Flask app
+After=network.target mosquitto.service
+
+[Service]
+User=maims
+WorkingDirectory=/opt/maims
+EnvironmentFile=/opt/maims/.env
+ExecStart=/opt/maims/venv/bin/gunicorn -c gunicorn.conf.py wsgi:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

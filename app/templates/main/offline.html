@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Offline{% endblock %}
+{% block content %}
+<h2>📴 You're offline</h2>
+<p>This page hasn't been cached yet. The following sections may still work offline:</p>
+<ul>
+  <li>Previously viewed weather alerts</li>
+  <li>Cached market prices</li>
+  <li>Your saved irrigation device list</li>
+</ul>
+<p>Your actions will be queued and sent when you reconnect.</p>
+<a href="{{ url_for('main.dashboard') }}" class="btn">Try dashboard</a>
+{% endblock %}

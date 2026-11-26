@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tlaleho tsa Mafu' if session.get('language') == 'st' else 'Disease Reports' }}{% endblock %}
+{% block page_title %}{{ 'Tlaleho tsa Mafu' if session.get('language') == 'st' else 'Disease Reports' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>🔬 {{ 'Tlaleho tsa Mafu a lijalo' if st else 'Disease Reports' }}</h1>
+</div>
+
+<div class="filter-tabs">
+  <a href="{{ url_for('admin.disease_reports') }}" class="{% if filter == 'all' %}active{% endif %}">
+    {{ 'Kaofela' if st else 'All' }}
+  </a>
+  <a href="{{ url_for('admin.disease_reports', filter='pending') }}" class="{% if filter == 'pending' %}active{% endif %}">
+    {{ 'Tse hlokang tlhahlobo' if st else 'Pending review' }}
+  </a>
+  <a href="{{ url_for('admin.disease_reports', filter='reviewed') }}" class="{% if filter == 'reviewed' %}active{% endif %}">
+    {{ 'Tse hlahlobiloeng' if st else 'Reviewed' }}
+  </a>
+</div>
+
+{% for r in reports %}
+<div class="card" style="margin-bottom: 1rem;">
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <div style="flex-shrink: 0;">
+      <img src="{{ url_for('disease.uploaded_file', filename=r.image_path) }}"
+           alt="" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <h4>#{{ r.id }} — {{ r.crop_type or ('Ha e tsejwe' if st else 'Unknown crop') }}</h4>
+      <p><strong>{{ 'Sehlopha' if st else 'Category' }}:</strong> {{ r.category }} ({{ '%.0f'|format((r.confidence or 0)*100) }}%)</p>
+      <p><strong>{{ 'Tlhahiso' if st else 'Prediction' }}:</strong> {{ r.top_label }}</p>
+      <p class="meta">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+
+      {% if r.reviewed_at %}
+      <div style="background: var(--green-50); padding: .5rem; border-radius: 6px; margin-top: .5rem;">
+        <strong>{{ 'E hlahlobiloe' if st else 'Reviewed' }}:</strong> {{ r.expert_notes }}
+      </div>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.review_disease', report_id=r.id) }}"
+            style="margin-top: .75rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea name="notes" rows="2" required placeholder="{{ 'Ngola tlhahlobo ya hao...' if st else 'Write your review...' }}" style="width: 100%; padding: .4rem;"></textarea>
+        <button class="btn btn-primary" style="margin-top: .25rem">
+          {{ 'Romela tlhahlobo' if st else 'Submit review' }}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <p class="muted">{{ 'Ha ho tlaleho.' if st else 'No reports.' }}</p>
+</div>
+{% endfor %}
+{% endblock %}

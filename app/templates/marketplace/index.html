@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Mmaraka oa Lilemi' if session.get('language') == 'st' else 'Marketplace' }}{% endblock %}
+{% block page_title %}{{ 'Mmaraka' if session.get('language') == 'st' else 'Marketplace' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>🛒 {{ 'Mmaraka oa Lilemi' if st else 'Farmer Marketplace' }}</h1>
+  <p class="muted">{{ 'Rekisa lihlahisoa tsa hao kapa fumana bareki.' if st else 'Sell your produce or find buyers.' }}</p>
+</div>
+
+<details class="form-card">
+  <summary><strong>➕ {{ 'Kenya lethathamo' if st else 'Post a listing' }}</strong></summary>
+  <form method="post" action="{{ url_for('marketplace.create') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ 'Sehlooho' if st else 'Title' }} 
+      <input name="title" required minlength="5" placeholder="{{ 'mohlala: Tamati e ntjha — 50 kg' if st else 'e.g. Fresh tomatoes — 50 kg' }}">
+    </label>
+    <label>{{ 'Tlhaloso' if st else 'Description' }} 
+      <textarea name="description" rows="2"></textarea>
+    </label>
+    <label>{{ 'Bongata' if st else 'Quantity' }} 
+      <input type="number" step="0.1" name="quantity" required min="0.1">
+    </label>
+    <label>{{ 'uniti' if st else 'Unit' }}
+      <select name="unit">
+        <option value="kg">kg</option>
+        <option value="bunch">{{ 'sehlopha' if st else 'bunch' }}</option>
+        <option value="bag">{{ 'mokotla' if st else 'bag' }}</option>
+        <option value="head">{{ 'hlooho' if st else 'head' }}</option>
+        <option value="litre">{{ 'litara' if st else 'litre' }}</option>
+      </select>
+    </label>
+    <label>{{ 'Theko ka palo e itseng (M)' if st else 'Price per unit (M)' }} 
+      <input type="number" step="0.01" name="price" required min="0.01">
+    </label>
+    <label>{{ 'Sebaka' if st else 'Location' }} 
+      <input name="location" required>
+    </label>
+    <label>{{ 'Nomoro ya mohala' if st else 'Contact phone' }} 
+      <input name="contact_phone" required placeholder="+266...">
+    </label>
+    <label>{{ 'Senepe (ha se tlwaelehang)' if st else 'Photo (optional)' }} 
+      <input type="file" name="image" accept="image/*" capture="environment">
+    </label>
+    <button class="btn primary">{{ 'Kenya' if st else 'Post' }}</button>
+  </form>
+</details>
+
+<h3 style="margin-top: 2rem;">{{ 'lithathamo tse sebetsang' if st else 'Active listings' }}</h3>
+{% if listings %}
+<div class="listing-grid">
+  {% for l in listings %}
+  <div class="listing-card">
+    <h4><a href="{{ url_for('marketplace.detail', listing_id=l.id) }}">{{ l.title }}</a></h4>
+    {% if l.image_path %}
+      <img src="{{ url_for('disease.uploaded_file', filename=l.image_path) }}"
+           alt="" class="listing-thumb">
+    {% endif %}
+    <p>{{ l.description or '' }}</p>
+    <p>
+      <strong>{{ l.quantity }} {{ l.unit }}</strong> — 
+      <strong>M{{ '%.2f'|format(l.price) }}</strong> 
+      {{ 'ka' if st else 'per' }} {{ l.unit }}
+    </p>
+    <p>📍 {{ l.location }} • 📞 {{ l.contact_phone }}</p>
+    <p class="meta">{{ l.created_at.strftime('%Y-%m-%d') }}</p>
+    {% if l.user_id == current_user.id or current_user.role == 'admin' %}
+    <form method="post" action="{{ url_for('marketplace.close', listing_id=l.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn">{{ 'Koala lethathamo' if st else 'Close listing' }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">{{ 'Ha hona lethathamo le sa tsoa etsoa.' if st else 'No listings yet.' }}</p>
+{% endif %}
+
+<div class="warn">
+  ⚠️ {% if st %}
+    Netefatsa bareki pele o romela thepa. Kopana libakeng tse sireletsehileng tsa sechaba. O se ke wa arolela lintlha tsa banka ka moqoqo.
+  {% else %}
+    Verify buyers before delivery. Meet in safe, public locations. Do not share banking details over chat.
+  {% endif %}
+</div>
+{% endblock %}

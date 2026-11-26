@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Weather{% endblock %}
+{% block page_title %}Weather & Warnings{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>⛅ Weather Forecast & Alerts</h1>
+  <p class="muted">Live 48-hour forecast. Warnings appear automatically when dangerous conditions are detected.</p>
+</div>
+
+<!-- LOCAL TIME AND LOCATION BANNER -->
+<div class="card mb-4 shadow-sm" style="background: #f8f9fa;">
+  <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h5 class="mb-0">📍 Your Location</h5>
+      <p class="mb-0 text-muted" id="user-location">Detecting location...</p>
+    </div>
+    <div class="text-end">
+      <h5 class="mb-0">🕒 Local Time</h5>
+      <p class="mb-0 text-muted" id="user-time">--:--</p>
+    </div>
+    <div>
+      <button class="btn btn-outline-success btn-sm" onclick="getLocalWeather()">Refresh My Location</button>
+    </div>
+  </div>
+</div>
+
+{% if error %}
+<div class="flash warning">{{ error }}</div>
+{% endif %}
+
+{% if alerts %}
+  <h3 style="margin-bottom: 1rem; color: var(--red);">⚠️ Active Alerts</h3>
+  <div class="alert-grid" style="margin-bottom: 2rem;">
+    {% for a in alerts %}
+    <div class="alert {{ a.severity }}">
+      <h3>{{ a.alert_type|replace('_',' ')|title }} — {{ a.severity|upper }}</h3>
+      <p>{{ a.description }}</p>
+      <p><strong>What to do:</strong> {{ a.advice }}</p>
+      <p class="meta" style="margin-top: 0.5rem;">
+        Source: {{ a.source }}
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ok" style="margin-bottom: 2rem;">
+    ✅ No dangerous weather conditions currently forecast for the next 48 hours.
+  </div>
+{% endif %}
+
+{% if daily %}
+<h3 style="margin-bottom: 1rem;">Today & Tomorrow</h3>
+<div class="dashboard-grid" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+  
+  <!-- TODAY CARD -->
+  {% set today = daily[0] %}
+  <div class="card" style="border-top: 4px solid var(--green-600);">
+    <h3 style="border-bottom: none; padding-bottom: 0;">📍 Today ({{ today.date.strftime('%A, %b %d') }})</h3>
+    <div style="display: flex; align-items: center; gap: 1rem; margin: 1rem 0;">
+      <span style="font-size: 3rem;">
+        {% if today.rain_mm > 5 %}🌧️{% elif today.temp_max > 28 %}☀️{% elif today.temp_min < 5 %}❄️{% else %}⛅{% endif %}
+      </span>
+      <div>
+        <div style="font-size: 1.8rem; font-weight: bold; color: var(--green-900);">
+          {{ today.temp_max|round|int }}°C
+        </div>
+        <div class="muted">Low: {{ today.temp_min|round|int }}°C</div>
+      </div>
+    </div>
+    <ul class="dash-list">
+      <li>🌧️ <strong>Rain:</strong> {{ today.rain_mm }} mm</li>
+      <li>💨 <strong>Wind:</strong> up to {{ today.wind_kmh|round|int }} km/h</li>
+    </ul>
+  </div>
+
+  <!-- TOMORROW CARD -->
+  {% if daily|length > 1 %}
+  {% set tmrw = daily[1] %}
+  <div class="card" style="border-top: 4px solid var(--blue);">
+    <h3 style="border-bottom: none; padding-bottom: 0;">📅 Tomorrow ({{ tmrw.date.strftime('%A, %b %d') }})</h3>
+    <div style="display: flex; align-items: center; gap: 1rem; margin: 1rem 0;">
+      <span style="font-size: 3rem;">
+        {% if tmrw.rain_mm > 5 %}🌧️{% elif tmrw.temp_max > 28 %}☀️{% elif tmrw.temp_min < 5 %}❄️{% else %}⛅{% endif %}
+      </span>
+      <div>
+        <div style="font-size: 1.8rem; font-weight: bold; color: var(--green-900);">
+          {{ tmrw.temp_max|round|int }}°C
+        </div>
+        <div class="muted">Low: {{ tmrw.temp_min|round|int }}°C</div>
+      </div>
+    </div>
+    <ul class="dash-list">
+      <li>🌧️ <strong>Rain:</strong> {{ tmrw.rain_mm }} mm</li>
+      <li>💨 <strong>Wind:</strong> up to {{ tmrw.wind_kmh|round|int }} km/h</li>
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if hourly %}
+<div class="card">
+  <h3>Hourly Forecast (Next 24 Hours)</h3>
+  <div style="overflow-x: auto;">
+    <table class="table" style="width: 100%;">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Temperature</th>
+          <th>Rain</th>
+          <th>Wind</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in hourly[:24] %}
+        <tr>
+          <td>{{ h.time.strftime('%a %H:%M') }}</td>
+          <td>{{ '%.1f'|format(h.temp_c) }}°C</td>
+          <td>{{ '%.1f'|format(h.rain_mm) }} mm</td>
+          <td>{{ '%.0f'|format(h.wind_kmh) }} km/h</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function updateTime() {
+    const now = new Date();
+    document.getElementById('user-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  
+  function getLocalWeather() {
+    const locEl = document.getElementById('user-location');
+    locEl.textContent = "Detecting location...";
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await res.json();
+            const city = data.address.city || data.address.town || data.address.village || "Your Area";
+            const country = data.address.country || "Lesotho";
+            locEl.textContent = `${city}, ${country} (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+          } catch (err) {
+            locEl.textContent = `Lat: ${lat.toFixed(2)}, Lon: ${lon.toFixed(2)}`;
+          }
+        },
+        (error) => {
+          locEl.textContent = "Location access denied. Showing default (Maseru).";
+        }
+      );
+    } else {
+      locEl.textContent = "Geolocation is not supported by this browser.";
+    }
+  }
+
+  setInterval(updateTime, 1000);
+  updateTime();
+  window.addEventListener('DOMContentLoaded', getLocalWeather);
+</script>
+{% endblock %}

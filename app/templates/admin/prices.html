@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Theko' if session.get('language') == 'st' else 'Prices' }}{% endblock %}
+{% block page_title %}{{ 'Laola Theko' if session.get('language') == 'st' else 'Manage Prices' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>💰 {{ 'Laola Theko ea lijalo' if st else 'Manage Market Prices' }}</h1>
+</div>
+
+<details class="form-card">
+  <summary><strong>➕ {{ 'Kenya theko e ntjha' if st else 'Add new price' }}</strong></summary>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ 'Sejalo' if st else 'Crop name' }} <input name="crop_name" required></label>
+    <label>{{ 'Sesotho' if st else 'Sesotho name' }} <input name="crop_name_st"></label>
+    <label>{{ 'Theko (M)' if st else 'Price (M)' }} <input type="number" step="0.01" name="price_per_unit" required></label>
+    <label>{{ 'Uniti' if st else 'Unit' }}
+      <select name="unit">
+        <option>kg</option><option>bunch</option><option>bag</option>
+        <option>head</option><option>litre</option>
+      </select>
+    </label>
+    <label>{{ 'Sebaka' if st else 'Location' }} <input name="location" required></label>
+    <label>{{ 'Mohloli' if st else 'Source' }} <input name="source" required placeholder="Ministry of Agriculture"></label>
+    <button class="btn btn-primary">{{ 'Kenya' if st else 'Add' }}</button>
+  </form>
+</details>
+
+<div class="card" style="margin-top: 1rem; padding: 0; overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'Sejalo' if st else 'Crop' }}</th>
+        <th>{{ 'Theko' if st else 'Price' }}</th>
+        <th>{{ 'Sebaka' if st else 'Location' }}</th>
+        <th>{{ 'Letsatsi' if st else 'Date' }}</th>
+        <th>{{ 'Mohloli' if st else 'Source' }}</th>
+        <th>{{ 'Ketso' if st else 'Action' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in prices %}
+      <tr>
+        <td>{{ p.crop_name }}</td>
+        <td>M{{ '%.2f'|format(p.price_per_unit) }}/{{ p.unit }}</td>
+        <td>{{ p.location }}</td>
+        <td>{{ p.recorded_date }}</td>
+        <td class="meta">{{ p.source }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.delete_price', price_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger" style="padding:.25rem .5rem;font-size:.8rem">
+              {{ 'Tlosa' if st else 'Delete' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

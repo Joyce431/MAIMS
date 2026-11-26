@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Boto' if session.get('language') == 'st' else 'Dashboard' }}{% endblock %}
+{% block page_title %}{{ 'Boto' if session.get('language') == 'st' else 'Dashboard' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>{{ 'Lumela' if st else 'Hello' }}, {{ current_user.full_name }} 👋</h1>
+  <p>{{ 'Se etsahalang polasing ya hao kajeno.' if st else "Here's what's happening on your farm today." }}</p>
+</div>
+
+{% if alerts %}
+<div class="alert-banner">
+  <span>⚠️ <strong>{{ alerts|length }} {{ 'temoso ya boemo ba leholimo e sebetsang' if st else 'active weather alert(s)' }}</strong></span>
+  <a href="{{ url_for('weather.index') }}" class="btn-primary-sm">{{ 'Bona' if st else 'View details' }}</a>
+</div>
+{% endif %}
+
+<div class="dashboard-grid">
+
+  <div class="card">
+    <h3>🌦️ {{ 'Boemo ba Leholimo' if st else 'Weather' }}</h3>
+    {% if alerts %}
+      <ul class="dash-list">
+        {% for a in alerts %}
+          <li><strong>{{ a.alert_type|replace('_',' ')|title }}</strong>
+              <span class="badge {{ 'offline' if a.severity == 'high' else 'online' }}">{{ a.severity }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ 'Ha ho tlhokomediso ya boemo bo kotsi.' if st else 'No dangerous weather forecast.' }}</p>
+    {% endif %}
+    <a href="{{ url_for('weather.index') }}" class="btn">{{ 'Bona tlhahlobo' if st else 'See forecast' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>💰 {{ 'Theko ya Morao' if st else 'Latest Prices' }}</h3>
+    <ul class="dash-list">
+      {% for p in prices %}
+        <li>{{ p.crop_name }} — <strong>M{{ '%.2f'|format(p.price_per_unit) }}/{{ p.unit }}</strong></li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('market.index') }}" class="btn">{{ 'Theko tsohle' if st else 'All prices' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>💧 {{ 'Ho Nosetsa ha ka' if st else ' Drip Irrigation' }}</h3>
+    {% if devices %}
+      {% for d in devices %}
+        <div style="margin-bottom:.5rem">
+          <strong>{{ d.device_name }}</strong>
+          <span class="badge {{ 'offline' if d.is_offline else 'online' }}">
+            {{ 'SA SEBETSA' if d.is_offline else 'EA SEBETSA' }}
+          </span>
+          <div class="meta">{{ 'Metsi' if st else 'Moisture' }} {{ d.last_moisture or '—' }}% / {{ 'sepheo' if st else 'target' }} {{ d.threshold }}%</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">{{ 'Ha ho sistimi ya ho nosetsa e hlophisitsweng.' if st else 'No drip systems configured.' }}</p>
+    {% endif %}
+    <a href="{{ url_for('irrigation.index') }}" class="btn">{{ 'Laola' if st else 'Manage' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>🛒 {{ 'Lethathamo la ka' if st else 'My Listings' }}</h3>
+    {% if listings %}
+      <ul class="dash-list">
+        {% for l in listings %}
+          <li>{{ l.title }} — <strong>M{{ '%.2f'|format(l.price) }}</strong></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ 'Ha ho lethathamo le sa tsoa etswa.' if st else 'No listings yet.' }}</p>
+    {% endif %}
+    <a href="{{ url_for('marketplace.index') }}" class="btn">{{ 'Mmaraka' if st else 'Marketplace' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>💬 {{ 'Lipotso tsa Sechaba' if st else 'Community Questions' }}</h3>
+    {% if questions %}
+      <ul class="dash-list">
+        {% for q in questions %}
+          <li>{{ q.question[:80] }}{% if q.question|length > 80 %}…{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ 'Ha ho lipotso tse bulehileng.' if st else 'No open questions.' }}</p>
+    {% endif %}
+    <a href="{{ url_for('questions.index') }}" class="btn">{{ 'Lipotso le Likarabo' if st else 'Q&A' }}</a>
+  </div>
+
+  <div class="card">
+    <h3>🧮 {{ 'Lisebelisoa tse Potlakileng' if st else 'Quick Tools' }}</h3>
+    <p class="muted" style="margin-bottom:.75rem">{{ 'Mesebetsi e tlwaelehileng ya temo.' if st else 'Common farming actions.' }}</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <a href="{{ url_for('calculator.index') }}" class="btn">{{ 'Sebali sa Peo' if st else 'Seed calculator' }}</a>
+      <a href="{{ url_for('disease.index') }}" class="btn">{{ 'Hlahloba Sejalo' if st else 'Diagnose crop' }}</a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

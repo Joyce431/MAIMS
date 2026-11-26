@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ crop }} — {{ 'Nalane ya Theko' if session.get('language') == 'st' else 'Price History' }}{% endblock %}
+{% block page_title %}{{ crop }} — {{ 'Nalane ea Theko' if session.get('language') == 'st' else 'Price History' }}{% endblock %}
+
+{% block content %}
+{% set st = session.get('language') == 'st' %}
+<div class="page-header">
+  <h1>{{ crop }} — {{ 'Nalane ea Theko' if st else 'Price History' }}</h1>
+</div>
+
+<div class="card" style="padding: 0; overflow-x: auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ 'Letsatsi' if st else 'Date' }}</th>
+        <th>{{ 'Sebaka' if st else 'Location' }}</th>
+        <th>{{ 'Theko' if st else 'Price' }}</th>
+        <th>{{ 'Mohloli' if st else 'Source' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.recorded_date }}</td>
+        <td>{{ r.location }}</td>
+        <td>M{{ '%.2f'|format(r.price_per_unit) }}/{{ r.unit }}</td>
+        <td class="meta">{{ r.source }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="{{ url_for('market.index') }}" class="btn" style="margin-top: 1rem;">
+  ← {{ 'Khutlela ho theko' if st else 'Back to prices' }}
+</a>
+{% endblock %}
