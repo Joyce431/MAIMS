@@ -1,37 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
+{% block title %}{{ 'Kena' if session.get('language') == 'st' else 'Login' }}{% endblock %}
 
 {% block content_public %}
+{% set st = session.get('language') == 'st' %}
 <div class="form-card" style="margin: 2rem auto;">
-  <h2>{% if session.get('language') == 'st' %}Log in{% else %}Kena{% endif %}</h2>
+  <h2>{{ 'Kena' if st else 'Log in' }}</h2>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <label>{% if session.get('language') == 'st' %}Lebitso la mosebelisi{% else %}Username{% endif %}
+    <label>{{ 'Lebitso la mosebelisi' if st else 'Username' }}
       <input name="username" required autofocus autocomplete="username">
     </label>
 
-    <label>{% if session.get('language') == 'st' %}Lentsoe kapa nomoro ea lekunutu{% else %}Password{% endif %}
+    <label>{{ 'Phasewete' if st else 'Password' }}
       <input type="password" name="password" required autocomplete="current-password">
     </label>
 
-    <label>{% if session.get('language') == 'st' %}Puo{% else %}Language{% endif %}
+    <label>{{ 'Puo' if st else 'Language' }}
       <select name="language">
-        <option value="st" {% if session.get('language') == 'st' %}selected{% endif %}>Sesotho</option>
+        <option value="st" {% if st %}selected{% endif %}>Sesotho</option>
         <option value="en" {% if session.get('language') == 'en' %}selected{% endif %}>English</option>
       </select>
     </label>
 
     <button class="btn btn-primary" type="submit" style="width: 100%;">
-      {% if session.get('language') == 'st' %}Log in{% else %}Kena{% endif %}
+      {{ 'Kena' if st else 'Log in' }}
     </button>
   </form>
 
   <p style="margin-top: 1.5rem; text-align: center;">
-    {% if session.get('language') == 'st' %}
-      <a href="{{ url_for('auth.register') }}">No account? Register</a>
-    {% else %}
+    {% if st %}
       <a href="{{ url_for('auth.register') }}">Ha u na ak'haonte? Ingolise</a>
+    {% else %}
+      <a href="{{ url_for('auth.register') }}">No account? Register</a>
     {% endif %}
   </p>
 </div>

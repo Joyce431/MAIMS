@@ -537,13 +537,29 @@
     Toast.info(lang === 'st' ? 'Puo: Sesotho' : 'Language: English', 1500);
   }
 
-  function setupLanguageToggle() {
+    function setupLanguageToggle() {
     const btn = document.getElementById('langToggle');
     if (!btn) return;
 
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const next = currentLang() === 'st' ? 'en' : 'st';
-      applyLanguage(next);
+      
+      try {
+        // Tell the Flask server to save the language
+        await fetch('/api/set-language', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+          },
+          body: JSON.stringify({ language: next }),
+        });
+      } catch (e) {
+        console.warn('Language toggle failed', e);
+      }
+      
+      // Reload the page so the server renders the new language
+      window.location.reload();
     });
 
     // Apply stored preference on load

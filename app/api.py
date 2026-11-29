@@ -3,7 +3,20 @@ from flask_login import login_required, current_user
 from .models import WeatherAlert, MarketPrice, Listing, IrrigationDevice
 from .extensions import db
 
+
 bp = Blueprint("api", __name__, url_prefix="/api")
+
+# ... existing code ...
+
+@bp.route("/set-language", methods=["POST"])
+@login_required
+def set_language():
+    data = request.get_json(silent=True) or {}
+    lang = data.get("language")
+    if lang in ("st", "en"):
+        session["language"] = lang
+        return jsonify({"status": "ok", "language": lang})
+    return jsonify({"error": "invalid language"}), 400
 
 
 @bp.route("/health")
